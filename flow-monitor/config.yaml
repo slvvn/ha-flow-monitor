@@ -1,0 +1,24 @@
+name: Flow Monitor (ntopng)
+version: "1.0.0"
+slug: flow_monitor
+description: ntopng + netflow2ng NetFlow/IPFIX collector for UniFi
+url: https://github.com/slvvn/ha-flow-monitor
+arch:
+  - aarch64
+init: false
+startup: application
+boot: auto
+ingress: true
+ingress_port: 3000
+panel_icon: mdi:chart-timeline-variant
+panel_title: Flow Monitor
+ports:
+  2055/udp: 2055
+  3000/tcp: 3000
+ports_description:
+  2055/udp: NetFlow/IPFIX collector (point UniFi here)
+  3000/tcp: ntopng web UI (direct fallback)
+options:
+  local_networks: "192.168.1.0/24"
+schema:
+  local_networks: str
