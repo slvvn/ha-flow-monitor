@@ -23,6 +23,7 @@ trap cleanup TERM INT EXIT
   --listen-zmq tcp://127.0.0.1:5556 \
   --metrics 127.0.0.1:8080 \
   --format tlv \
+  --zmq-disable-encryption \
   --log-level info &
 NF_PID=$!
 

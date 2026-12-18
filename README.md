@@ -19,7 +19,7 @@ per-device, connection-level traffic insight:
 3. Install **Flow Monitor (ntopng)** (first build compiles netflow2ng; allow a few minutes)
 4. Start it and open the **Flow Monitor** sidebar panel (HA ingress)
 
-## Network design (v1.1.0)
+## Network design (v1.1.x)
 
 - `host_network: true`: netflow2ng receives UniFi UDP 2055 directly (Docker NAT
   otherwise rewrites the exporter source port and breaks IPFIX template tracking).
@@ -31,6 +31,8 @@ per-device, connection-level traffic insight:
   are supervised (if either exits the container stops so Supervisor restarts it).
 - ntopng runs with `-n 3` (no reverse-DNS lookups) and no login because access is
   through the authenticated HA ingress panel only.
+- netflow2ng is built from pinned upstream commit `d600236` (goflow2 v2.2.7);
+  ZMQ stays cleartext on loopback (`--zmq-disable-encryption` both sides).
 
 ## Configure UniFi
 
