@@ -1,5 +1,5 @@
 name: Flow Monitor (ntopng)
-version: "1.1.1"
+version: "1.1.2"
 slug: flow_monitor
 description: ntopng + netflow2ng NetFlow/IPFIX collector for UniFi
 url: https://github.com/slvvn/ha-flow-monitor
@@ -9,6 +9,7 @@ init: false
 startup: application
 boot: auto
 host_network: true
+hassio_api: true
 ingress: true
 ingress_port: 3000
 panel_icon: mdi:chart-timeline-variant

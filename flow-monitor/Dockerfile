@@ -13,7 +13,7 @@ RUN go build -o /out/netflow2ng ./cmd/...
 
 FROM ntop/ntopng_arm64.dev:latest
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      jq libzmq5 libsodium23 \
+      jq curl libzmq5 libsodium23 \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=builder /out/netflow2ng /usr/local/bin/netflow2ng
 COPY run.sh /run-flow-monitor.sh

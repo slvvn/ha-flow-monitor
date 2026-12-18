@@ -51,16 +51,32 @@ fi
 # without exposing ntopng on the LAN in host-network mode.
 NTOP_HTTP_ADDR="${NTOP_HTTP_ADDR:-172.30.32.1:3000}"
 
-ntopng \
-  --community \
-  --redis 127.0.0.1:6379 \
-  -i tcp://127.0.0.1:5556 \
-  --zmq-disable-encryption \
-  -d /data/ntopng \
-  -m "$LOCAL_NETWORKS" \
-  -n 3 \
-  --http-port "$NTOP_HTTP_ADDR" \
-  --disable-login 1 &
+# ntopng emits absolute URLs; behind HA ingress they must carry the ingress
+# entry prefix or every asset/API call resolves against the HA root.
+INGRESS_PREFIX=""
+if [ -n "${SUPERVISOR_TOKEN:-}" ] && command -v curl >/dev/null 2>&1; then
+  INGRESS_PREFIX="$(curl -sS --max-time 5 \
+    -H "Authorization: Bearer $SUPERVISOR_TOKEN" \
+    http://supervisor/addons/self/info 2>/dev/null | jq -r '.data.ingress_entry // empty' 2>/dev/null || true)"
+fi
+
+NTOP_ARGS=(
+  --community
+  --redis 127.0.0.1:6379
+  -i tcp://127.0.0.1:5556
+  --zmq-disable-encryption
+  -d /data/ntopng
+  -m "$LOCAL_NETWORKS"
+  -n 3
+  --http-port "$NTOP_HTTP_ADDR"
+  --disable-login 1
+)
+if [ -n "$INGRESS_PREFIX" ]; then
+  echo "Using ingress prefix: $INGRESS_PREFIX"
+  NTOP_ARGS+=(--http-prefix "$INGRESS_PREFIX")
+fi
+
+ntopng "${NTOP_ARGS[@]}" &
 NTOP_PID=$!
 
 set +e
