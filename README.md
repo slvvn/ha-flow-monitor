@@ -32,7 +32,9 @@ per-device, connection-level traffic insight:
 - ntopng runs with `-n 3` (no reverse-DNS lookups) and no login because access is
   through the authenticated HA ingress panel only. It reads its ingress entry
   from the Supervisor API (`hassio_api: true`) and passes it as
-  `--http-prefix` so the panel loads assets/API calls correctly.
+  `--http-prefix` so the panel loads assets/API calls correctly. The Dockerfile
+  patches ntopng's Lua `X-Frame-Options: DENY` to `SAMEORIGIN` so the panel can
+  be embedded in the HA UI.
 - netflow2ng is built from pinned upstream commit `d600236` (goflow2 v2.2.7);
   ZMQ stays cleartext on loopback (`--zmq-disable-encryption` both sides).
 

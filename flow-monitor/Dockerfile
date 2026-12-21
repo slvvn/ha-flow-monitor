@@ -15,6 +15,12 @@ FROM ntop/ntopng_arm64.dev:latest
 RUN apt-get update && apt-get install -y --no-install-recommends \
       jq curl libzmq5 libsodium23 \
     && rm -rf /var/lib/apt/lists/*
+# Allow the HA ingress panel to embed the UI (same origin): ntopng hardcodes
+# X-Frame-Options: DENY in its Lua HTTP header helper.
+RUN set -e; \
+    files="$(grep -rl 'X-Frame-Options: DENY' /usr/share/ntopng/scripts 2>/dev/null || true)"; \
+    if [ -n "$files" ]; then echo "$files" | xargs sed -i 's/X-Frame-Options: DENY/X-Frame-Options: SAMEORIGIN/g'; fi; \
+    grep -rn 'X-Frame-Options' /usr/share/ntopng/scripts 2>/dev/null | head -5
 COPY --from=builder /out/netflow2ng /usr/local/bin/netflow2ng
 COPY run.sh /run-flow-monitor.sh
 RUN chmod +x /run-flow-monitor.sh
