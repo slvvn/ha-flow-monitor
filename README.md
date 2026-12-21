@@ -59,6 +59,7 @@ exporter shows up as the gateway IP.
 
 ## Notes and limits
 
+- Redis persists ntopng preferences to `/data/redis` with AOF (`appendfsync everysec`) and saves on clean shutdown, so UI settings survive restarts/reinstalls.
 - netflow2ng v0.2.2 sends cleartext ZMQ; ntopng runs with
   `--zmq-disable-encryption`. ZMQ stays on `127.0.0.1` inside the container.
 - NetFlow gives IP/port/protocol/volume metadata — not URLs, DNS names or TLS

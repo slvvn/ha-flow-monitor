@@ -3,8 +3,10 @@ set -euo pipefail
 
 mkdir -p /data/ntopng /data/redis
 
+# Persist ntopng settings/preferences: AOF flushed every second + save on clean stop.
 redis-server --daemonize yes --bind 127.0.0.1 --port 6379 \
-  --dir /data/redis --logfile /data/redis.log --save 900 1 --appendonly no
+  --dir /data/redis --logfile /data/redis.log --save 900 1 \
+  --appendonly yes --appendfsync everysec
 
 LOCAL_NETWORKS="$(jq -r '.local_networks // "192.168.1.0/24"' /data/options.json)"
 
@@ -12,6 +14,7 @@ cleanup() {
   trap - TERM INT EXIT
   kill "${NTOP_PID:-}" "${NF_PID:-}" 2>/dev/null || true
   wait 2>/dev/null || true
+  redis-cli -h 127.0.0.1 -p 6379 shutdown save >/dev/null 2>&1 || true
 }
 trap cleanup TERM INT EXIT
 
